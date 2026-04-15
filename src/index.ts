@@ -63,6 +63,18 @@ export function createMcpHttpServer(options: CreateMcpHttpServerOptions) {
     });
   }
 
+  // Public, unauthenticated health endpoint for uptime monitoring (e.g. Pingdom).
+  // Registered before the auth middleware so external probes can hit it without
+  // an API key. Intentionally trivial — no backend calls, no dependencies.
+  app.get("/health", (_req, res) => {
+    res.status(200).json({
+      status: "ok",
+      server_name: serverName,
+      server_version: serverVersion,
+      server_time_iso: new Date().toISOString(),
+    });
+  });
+
   // Authentication middleware
   if ((auth as any)?.type === "apiKey") {
     const { headerName = "authorization", scheme = "Bearer", envVarName = "mcp_api_key", allowInQueryParam } = auth as Exclude<typeof auth, { type: "none" }>;
@@ -258,6 +270,18 @@ export function createMcpHttpServerWithUrlParam(options: CreateMcpHttpServerWith
       }
     });
   }
+
+  // Public, unauthenticated health endpoint for uptime monitoring (e.g. Pingdom).
+  // Registered before the auth middleware so external probes can hit it without
+  // an API key. Intentionally trivial — no backend calls, no dependencies.
+  app.get("/health", (_req, res) => {
+    res.status(200).json({
+      status: "ok",
+      server_name: serverName,
+      server_version: serverVersion,
+      server_time_iso: new Date().toISOString(),
+    });
+  });
 
   // Authentication middleware
   if ((auth as any)?.type === "apiKey") {
